@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kampung Sedikit Tau</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#FFF8E1;margin:0;padding:12px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px auto;max-width:500px;box-shadow:0 4px 12px #0001}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:16px}
+button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:bold;font-size:16px;cursor:pointer}
+.btn-green{background:#2E7D32;color:#fff}.btn-blue{background:#2196F3;color:#fff}
+#loginOverlay{position:fixed;inset:0;background:#2E7D32;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+#ktpCard{border:3px solid #2E7D32;border-radius:16px;padding:14px;background:linear-gradient(135deg,#E8F5E9,#FFFDE7)}
+#ktpFoto{width:90px;height:110px;object-fit:cover;border-radius:10px;border:2px solid #2E7D32;background:#eee}
+.badge{font-size:10px;padding:2px 7px;border-radius:8px;color:#fff;font-weight:bold}
+.item{display:flex;gap:10px;align-items:center;background:#f9f9f9;padding:10px;border-radius:12px;margin:6px 0}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#ddd;flex-shrink:0}
+</style></head>
+<body>
+
+<div id="loginOverlay"><div class="card" style="width:100%">
+<h2 style="text-align:center">🏡 KAMPUNG SEDIKIT TAU</h2><p style="text-align:center;color:#666">Login dulu biar bisa masuk kampung</p>
+<input id="loginNama" placeholder="Nama Kamu (Contoh: Andi)">
+<input id="loginHP" placeholder="No HP / WA (Contoh: 0812...)">
+<button class="btn-green" onclick="doLogin()">MASUK KAMPUNG →</button>
+<p style="font-size:12px;color:#888;text-align:center">1 Nama = 1 KTP. Gak bisa bikin 2x.</p>
+</div></div>
+
+<div class="card" style="text-align:center">
+<h1>🏡 Kampung Sedikit Tau</h1>
+<p>Halo, <b id="haloNama">Warga</b> <span id="haloRole"></span> • <a href="#" onclick="logout()">Keluar</a></p>
+<a href="https://saweria.co/kampungsedikittau" target="_blank" style="display:block;background:linear-gradient(135deg,#FF9800,#FF5722);color:#fff;padding:13px;border-radius:12px;font-weight:bold;text-decoration:none;text-align:center">💸 SAWER PAK KADES</a>
+</div>
+
+<div class="card"><h3>🗺️ Peta Kampung</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center">
+<div style="background:#f5f5f5;padding:12px;border-radius:12px">🏛️<br><b>Balai Desa</b></div>
+<div style="background:#f5f5f5;padding:12px;border-radius:12px">🏫<br><b>Sekolah</b></div>
+<div style="background:#f5f5f5;padding:12px;border-radius:12px">🛒<br><b>Pasar</b></div>
+<div style="background:#f5f5f5;padding:12px;border-radius:12px">🌳<br><b>Taman</b></div>
+<div style="background:#FFF9C4;padding:12px;border-radius:12px;border:2px solid #FFC107">☕<br><b>Warung Kopi</b><br><small style="color:red">● LIVE</small></div>
+<div style="background:#f5f5f5;padding:12px;border-radius:12px">🏠<br><b>Rumah Warga</b></div>
+</div></div>
+
+<div class="card" style="border:2px solid #2196F3">
+  <h3>💬 Live Chat Warga</h3>
+  <div id="chatBox" style="height:250px;overflow-y:auto;background:#f5f5f5;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px">
+    <p style="text-align:center;color:#888;font-size:13px">Memuat chat...</p>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <input id="chatInput" placeholder="Tulis pesan..." style="flex:1">
+    <button onclick="kirimChat()" style="width:90px;background:#2196F3;color:white;border:none;padding:12px;border-radius:10px;font-weight:bold">KIRIM</button>
+  </div>
+</div>
+
+<div class="card"><h3>🪪 1. Buat KTP 3D Warga</h3>
+<p id="ktpStatus" style="font-size:13px;color:#2E7D32;font-weight:bold"></p>
+<div id="ktpForm">
+<input id="inputNama" placeholder="Nama Lengkap">
+<input id="inputAlamat" placeholder="Alamat (Contoh: Jl. Kampung No. 12)">
+<select id="inputAgama"><option>Islam</option><option>Kristen</option><option>Katolik</option><option>Hindu</option><option>Buddha</option><option>Konghucu</option></select>
+<input id="inputPekerjaan" placeholder="Pekerjaan (Contoh: Petani / Pelajar / Wiraswasta)">
+<select id="inputRT"><option>RT 01 - Tim Ngakak</option><option>RT 02 - Tim Rebahan</option><option>RT 03 - Tim Jajan</option></select>
+<label style="font-size:13px;font-weight:bold">Foto Kamu:</label>
+<input type="file" id="fotoInput" accept="image/*" style="display:none">
+<button type="button" onclick="document.getElementById('fotoInput').click()" style="background:#FF9800;color:white;padding:12px;border-radius:10px;font-weight:bold;margin:6px 0">🖼️ PILIH DARI GALERI</button>
+<input type="file" id="fotoKamera" accept="image/*" capture="user" style="display:none">
+<p id="fotoStatus" style="font-size:12px;color:#2E7D32;text-align:center;margin:0">Belum ada foto dipilih</p>
+<button class="btn-green" id="btnCetak" onclick="cetakKTP()">CETAK KTP 3D SAYA 🎉</button>
+</div>
+<div id="ktpHasil" style="display:none">
+<div id="ktpCard">
+<div style="display:flex;gap:12px">
+<img id="ktpFoto" src="" style="width:90px;height:115px;object-fit:cover;border-radius:10px;border:2px solid #2E7D32;background:#eee">
+<div style="flex:1">
+<div style="font-weight:bold;color:#2E7D32;font-size:14px;line-height:1.2">KARTU TANDA<br>PENDUDUK • 3D</div>
+<div style="font-size:13px;color:#666;margin-top:4px">KAMPUNG SEDIKIT TAU</div>
+</div>
+</div>
+<div style="margin-top:12px;font-size:14px;line-height:1.9">
+<div style="display:grid;grid-template-columns:80px 12px 1fr"><span>Nama</span><span>:</span><b id="ktpNama">-</b></div>
+<div style="display:grid;grid-template-columns:80px 12px 1fr"><span>NIK</span><span>:</span><b id="ktpNIK2">-</b></div>
+<div style="display:grid;grid-template-columns:80px 12px 1fr"><span>Alamat</span><span>:</span><span id="ktpAlamat">-</span></div>
+<div style="display:grid;grid-template-columns:80px 12px 1fr"><span>Agama</span><span>:</span><span id="ktpAgama">-</span></div>
+<div style="display:grid;grid-template-columns:80px 12px 1fr"><span>Pekerjaan</span><span>:</span><span id="ktpPekerjaan">-</span></div>
+<div style="display:grid;grid-template-columns:80px 12px 1fr"><span>RT</span><span>:</span><span id="ktpRT">-</span></div>
+</div>
+<p style="font-size:13px;margin:12px 0 0">TTD Kepala Desa<br><b>Qodet ✍️</b> • Berlaku Seumur Hidup</p>
+</div>
+<button onclick="downloadKTP()" style="background:#00c853;color:white;padding:12px;width:100%;border:none;border-radius:10px;margin-top:10px;font-weight:bold">⬇️ DOWNLOAD KTP</button>
+<button onclick="hapusKTP()" style="background:#ff4444;color:white;padding:10px;width:100%;border:none;border-radius:10px;margin-top:10px">🗑️ Hapus KTP & Buat Ulang</button>
+</div>
+<p id="sudahPunya" style="display:none;color:red;font-weight:bold;text-align:center">⛔ Kamu sudah punya KTP. Hubungi Pak Kades untuk reset.</p>
+</div>
+
+<div class="card"><h3>👥 2. Daftar Warga Kampung</h3>
+<p style="font-size:13px;color:#666">Total: <b id="totalWarga">0</b> warga • Yang udah punya KTP</p>
+<div id="wargaList"><p style="text-align:center;color:#888">Memuat warga...</p></div>
+<button class="btn-blue" onclick="loadWarga()">🔄 REFRESH DAFTAR WARGA</button>
+</div>
+
+<div class="card" style="border:2px solid #FF9800"><h3>💰 3. Kas Kampung</h3>
+<div style="background:#FFF3E0;padding:14px;border-radius:12px;text-align:center">
+<div style="font-size:13px;color:#666">TOTAL KAS TERCATAT</div>
+<div style="font-size:28px;font-weight:bold;color:#E65100" id="totalKas">Rp 0</div>
+<div style="font-size:12px;color:#888" id="totalKasInfo">0 transaksi</div>
+</div>
+<input id="kasNominal" type="number" placeholder="Nominal Kas (Contoh: 10000)">
+<input id="kasKet" placeholder="Keterangan (Contoh: Iuran Kas Desember)">
+<button onclick="bayarKasSaweria()" style="background:linear-gradient(135deg,#FF9800,#FF5722);color:white">💸 BAYAR KAS VIA SAWERIA</button>
+<button onclick="sudahBayarKas()" style="background:#2E7D32;color:white;margin-top:8px">✅ SAYA SUDAH BAYAR, CATAT KAS</button>
+<p style="font-size:12px;color:#888;text-align:center">1. Pencet Bayar Via Saweria, bayar di sana<br>2. Balik ke sini, pencet Sudah Bayar biar ke-catat</p>
+<div id="kasList" style="margin-top:10px"></div>
+</div>
+
+<div class="card" style="border:2px solid #E53935"><h3>🚨 4. Lapor Masalah Kampung</h3>
+<p style="font-size:13px;color:#666">Jalan rusak? Lampu mati? Sampah numpuk? Lapor di sini!</p>
+<select id="laporKategori"><option>🛣️ Jalan Rusak</option><option>💡 Lampu Mati</option><option>🗑️ Sampah Menumpuk</option><option>💧 Air / Selokan</option><option>🔊 Berisik / Keamanan</option><option>📌 Lainnya</option></select>
+<input id="laporJudul" placeholder="Judul Laporan (Contoh: Jalan depan warung bolong)">
+<textarea id="laporIsi" rows="2" placeholder="Ceritain detailnya... Lokasi dimana?"></textarea>
+<button onclick="kirimLaporan()" style="background:#E53935;color:white">🚨 KIRIM LAPORAN</button>
+<div id="laporanList" style="margin-top:10px"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let supabaseClient = null;
+try{ supabaseClient = supabase.createClient("https://lnhskjhrdpjjnniibdum.supabase.co", "sb_publishable_VjBQ3hN92yjEK1MvsplGlg_To4hGPZw"); }catch(e){}
+let namaLogin = ""; let fotoData = "";
+function getRole(nama){ if(!nama) return "WARGA"; let n=nama.toLowerCase(); if(n.includes("qodet")||n.includes("kades")) return "PAK KADES"; if(n.includes("alexa")||n.includes("pak rt")) return "PAK RT"; return "WARGA"; }
+function amanSupabase(){ return supabaseClient != null; }
+function bacaFoto(file){ if(!file) return; let r=new FileReader(); r.onload=function(ev){ fotoData=ev.target.result; let s=document.getElementById('fotoStatus'); if(s) s.innerText="✅ Foto sudah dipilih: "+file.name; let img=document.getElementById('ktpFoto'); if(img) img.src=fotoData; }; r.readAsDataURL(file); }
+document.getElementById('fotoInput')?.addEventListener('change', e=>bacaFoto(e.target.files[0]));
+document.getElementById('fotoKamera')?.addEventListener('change', e=>bacaFoto(e.target.files[0]));
+async function doLogin(){
+  try{
+    let nama=document.getElementById('loginNama').value.trim(); let hp=document.getElementById('loginHP').value.trim();
+    if(!nama||!hp){ alert("Isi nama + No HP dulu!"); return; }
+    namaLogin=nama; try{ localStorage.setItem('namaWarga',nama); localStorage.setItem('hpWarga',hp); }catch(e){}
+    document.getElementById('loginOverlay').style.display="none";
+    document.getElementById('haloNama').innerText=nama;
+    document.getElementById('haloRole').innerHTML=`<span class="badge" style="background:#2E7D32">${getRole(nama)}</span>`;
+    document.getElementById('inputNama').value=nama;
+    if(amanSupabase()){ try{ let {data}=await supabaseClient.from('warga').select('*').eq('nama',nama).maybeSingle(); if(data){ tampilkanKTP(data); document.getElementById('ktpStatus').innerText="✅ Kamu sudah punya KTP (tersimpan di server)"; document.getElementById('sudahPunya').style.display="block"; } }catch(e){} }
+    loadChat(); loadWarga(); loadKas(); loadLaporan();
+  }catch(e){ alert("Login error: "+e.message); }
+}
+function tampilkanKTP(d){ try{ document.getElementById('ktpForm').style.display="none"; document.getElementById('ktpHasil').style.display="block"; document.getElementById('ktpNama').innerText=d.nama; document.getElementById('ktpNIK2').innerText=d.nik; document.getElementById('ktpAlamat').innerText=d.alamat||"-"; document.getElementById('ktpAgama').innerText=d.agama||"-"; document.getElementById('ktpPekerjaan').innerText=d.pekerjaan||"-"; document.getElementById('ktpRT').innerText=d.rt; document.getElementById('ktpFoto').src=d.foto||""; }catch(e){} }
+async function cetakKTP(){
+  try{
+    let nama=document.getElementById('inputNama').value.trim()||namaLogin; let rt=document.getElementById('inputRT').value; let alamat=document.getElementById('inputAlamat').value.trim(); let agama=document.getElementById('inputAgama').value; let pekerjaan=document.getElementById('inputPekerjaan').value.trim(); let hp=""; try{ hp=localStorage.getItem('hpWarga')||""; }catch(e){}
+    if(!nama||!alamat||!pekerjaan){ alert("Lengkapi Nama, Alamat, Pekerjaan dulu!"); return; }
+    if(!fotoData){ alert("Pilih foto dulu!"); return; }
+    let nik="3201"+String(Math.floor(100000000+Math.random()*900000000));
+    let dataBaru={nama:nama,hp:hp,rt:rt,alamat:alamat,agama:agama,pekerjaan:pekerjaan,foto:fotoData,nik:nik};
+    if(amanSupabase()){ try{ let {data:cek}=await supabaseClient.from('warga').select('*').eq('nama',nama).maybeSingle(); if(cek){ alert("⛔ Nama ini sudah punya KTP!"); tampilkanKTP(cek); return; } let {error}=await supabaseClient.from('warga').insert([dataBaru]); if(error) throw error; }catch(e){ try{ localStorage.setItem('ktp_'+nama,JSON.stringify(dataBaru)); }catch(err){} } }
+    tampilkanKTP(dataBaru); document.getElementById('ktpStatus').innerText="✅ KTP Tersimpan!"; document.getElementById('sudahPunya').style.display="block"; alert("🎉 KTP Berhasil Dibuat!"); loadWarga();
+  }catch(e){ alert("Cetak error: "+e.message); }
+}
+async function downloadKTP(){ try{ let card=document.getElementById('ktpCard'); let canvas=await html2canvas(card,{scale:3,useCORS:true}); let link=document.createElement('a'); link.download='KTP-'+(localStorage.getItem('namaWarga')||'KTP')+'.png'; link.href=canvas.toDataURL('image/png'); link.click(); alert("KTP berhasil di-download!"); }catch(e){ alert("Gagal download: "+e.message); } }
+function hapusKTP(){ if(!confirm("Yakin hapus KTP lama?")) return; let nama=""; try{ nama=localStorage.getItem('namaWarga')||""; }catch(e){} try{ localStorage.removeItem('ktp_'+nama); }catch(e){} document.getElementById('ktpForm').style.display="block"; document.getElementById('ktpHasil').style.display="none"; document.getElementById('sudahPunya').style.display="none"; location.reload(); }
+function logout(){ try{ localStorage.removeItem('namaWarga'); localStorage.removeItem('hpWarga'); }catch(e){} location.reload(); }
+async function loadWarga(){
+  let box=document.getElementById('wargaList'); if(!box) return;
+  try{
+    if(!amanSupabase()){ box.innerHTML="<p style='text-align:center;color:#888'>Supabase belum connect</p>"; return; }
+    let {data,error}=await supabaseClient.from('warga').select('*').order('nama',{ascending:true});
+    if(error) throw error;
+    if(!data||data.length===0){ box.innerHTML="<p style='text-align:center;color:#888'>Belum ada warga yang bikin KTP</p>"; document.getElementById('totalWarga').innerText="0"; return; }
+    document.getElementById('totalWarga').innerText=data.length;
+    box.innerHTML=data.map(w=>`<div class="item"><img class="avatar" src="${w.foto||''}"><div style="flex:1"><b>${w.nama}</b> <span class="badge" style="background:#2E7D32">${getRole(w.nama)}</span><br><small style="color:#666">${w.rt||''} • ${w.pekerjaan||''} • NIK ${w.nik||'-'}</small></div><span style="font-size:20px">✅</span></div>`).join('');
+  }catch(e){ box.innerHTML="<p style='text-align:center;color:red'>Gagal load warga: "+e.message+"</p>"; }
+}
+function getKas(){ try{ return JSON.parse(localStorage.getItem('kasKampung')||"[]"); }catch(e){ return []; } }
+function loadKas(){
+  let list=getKas(); let total=list.reduce((a,b)=>a+(Number(b.nominal)||0),0);
+  document.getElementById('totalKas').innerText="Rp "+total.toLocaleString('id-ID');
+  document.getElementById('totalKasInfo').innerText=list.length+" transaksi";
+  let box=document.getElementById('kasList');
+  if(list.length===0){ box.innerHTML="<p style='text-align:center;color:#888;font-size:13px'>Belum ada kas masuk</p>"; return; }
+  box.innerHTML=list.slice().reverse().map(k=>`<div class="item"><span style="font-size:22px">💰</span><div style="flex:1"><b>${k.nama}</b><br><small style="color:#666">${k.ket} • ${k.tanggal}</small></div><b style="color:#2E7D32">+ Rp ${Number(k.nominal).toLocaleString('id-ID')}</b></div>`).join('');
+}
+function bayarKasSaweria(){
+  let nominal = document.getElementById('kasNominal').value;
+  if(!nominal || Number(nominal) <= 0){ alert("Isi nominal dulu! Contoh: 10000"); return; }
+  // Simpan dulu nominalnya biar gak hilang pas balik
+  localStorage.setItem('kasPending', nominal + "|" + document.getElementById('kasKet').value);
+  window.open("https://saweria.co/kampungsedikittau", "_blank");
+  alert("Saweria kebuka! Silakan bayar Rp " + Number(nominal).toLocaleString('id-ID') + " di sana, abis itu balik ke sini pencet 'SAYA SUDAH BAYAR'");
+}
+function sudahBayarKas(){
+  let pending = localStorage.getItem('kasPending') || "";
+  let nominal = document.getElementById('kasNominal').value;
+  let ket = document.getElementById('kasKet').value.trim() || "Iuran Kas";
+  if(pending){
+    let p = pending.split("|");
+    nominal = p[0]; ket = p[1] || ket;
+  }
+  if(!nominal || Number(nominal) <= 0){ alert("Isi nominal dulu!"); return; }
+  let nama = ""; try{ nama = localStorage.getItem('namaWarga') || "Warga"; }catch(e){ nama = "Warga"; }
+  let list = getKas(); list.push({nama:nama, nominal:Number(nominal), ket:ket + " (via Saweria)", tanggal:new Date().toLocaleDateString('id-ID')});
+  localStorage.setItem('kasKampung', JSON.stringify(list));
+  localStorage.removeItem('kasPending');
+  document.getElementById('kasNominal').value = ""; document.getElementById('kasKet').value = "";
+  loadKas(); alert("✅ Makasih " + nama + "! Kas Rp " + Number(nominal).toLocaleString('id-ID') + " udah ke-catat. Cek Saweria kamu buat pastiin duitnya masuk.");
+}
+// Biar fungsi lama gak error kalau masih kepanggil
+function tambahKas(){ bayarKasSaweria(); }
+function getLaporan(){ try{ return JSON.parse(localStorage.getItem('laporanKampung')||"[]"); }catch(e){ return []; } }
+function loadLaporan(){
+  let list=getLaporan(); let box=document.getElementById('laporanList');
+  if(list.length===0){ box.innerHTML="<p style='text-align:center;color:#888;font-size:13px'>Belum ada laporan. Kampung aman! 😊</p>"; return; }
+  box.innerHTML=list.slice().reverse().map((l,i)=>`<div class="item" style="align-items:flex-start"><span style="font-size:22px">🚨</span><div style="flex:1"><b>${l.kategori} - ${l.judul}</b> <span style="font-size:11px;background:${l.status==='Selesai'?'#2E7D32':'#FF9800'};color:white;padding:2px 6px;border-radius:8px">${l.status}</span><br><small style="color:#666">Oleh: ${l.nama} • ${l.tanggal}</small><div style="font-size:13px;margin-top:4px">${l.isi}</div></div></div>`).join('');
+}
+function kirimLaporan(){
+  let kategori=document.getElementById('laporKategori').value; let judul=document.getElementById('laporJudul').value.trim(); let isi=document.getElementById('laporIsi').value.trim();
+  if(!judul||!isi){ alert("Isi judul + detail laporan dulu!"); return; }
+  let nama=""; try{ nama=localStorage.getItem('namaWarga')||"Warga"; }catch(e){ nama="Warga"; }
+  let list=getLaporan(); list.push({nama:nama,kategori:kategori,judul:judul,isi:isi,status:'Diproses',tanggal:new Date().toLocaleDateString('id-ID')});
+  localStorage.setItem('laporanKampung',JSON.stringify(list));
+  document.getElementById('laporJudul').value=""; document.getElementById('laporIsi').value="";
+  loadLaporan(); alert("🚨 Laporan berhasil dikirim! Pak Kades akan cek.");
+}
+async function loadChat(){
+  try{
+    if(!amanSupabase()) return;
+    let {data}=await supabaseClient.from('chat_messages').select('*').order('created_at',{ascending:true}).limit(50);
+    let box=document.getElementById('chatBox'); if(!box) return;
+    if(!data||data.length===0){ box.innerHTML="<p style='text-align:center;color:#888;font-size:13px'>Belum ada chat. Jadi yang pertama chat! 👋</p>"; return; }
+    box.innerHTML=data.map(m=>{ let role=m.role||getRole(m.nama); let saya=false; try{ saya=m.nama===localStorage.getItem('namaWarga'); }catch(e){} let bg=role==="PAK RT"?"#E53935":role==="PAK KADES"?"#FFD700":"#4CAF50"; return `<div style="align-self:${saya?'flex-end':'flex-start'};max-width:85%;background:${saya?'#DCF8C6':'white'};padding:8px 10px;border-radius:12px;box-shadow:0 1px 2px #ccc"><b style="font-size:11px">${m.nama} <span style="background:${bg};color:#fff;padding:2px 6px;border-radius:8px;font-size:9px">${role}</span></b><div style="font-size:14px">${m.pesan}</div></div>`; }).join('');
+    box.scrollTop=box.scrollHeight;
+  }catch(e){ console.log("Load chat error:",e); }
+}
+async function kirimChat(){
+  try{
+    let input=document.getElementById('chatInput'); let pesan=input.value.trim(); if(!pesan){ alert("Tulis pesan dulu!"); return; }
+    let nama=""; try{ nama=localStorage.getItem('namaWarga')||"Warga"; }catch(e){ nama="Warga"; }
+    let role=getRole(nama); if(!amanSupabase()){ alert("Supabase belum connect!"); return; }
+    let {error}=await supabaseClient.from('chat_messages').insert([{nama:nama,pesan:pesan,role:role}]);
+    if(error){ alert("Gagal kirim: "+error.message); return; }
+    input.value=""; loadChat();
+  }catch(e){ alert("Kirim error: "+e.message); }
+}
+window.addEventListener('load', ()=>{
+  loadChat(); setInterval(loadChat,3000); loadWarga(); loadKas(); loadLaporan();
+  try{ let n=localStorage.getItem('namaWarga'); let h=localStorage.getItem('hpWarga'); if(n&&h){ document.getElementById('loginNama').value=n; document.getElementById('loginHP').value=h; doLogin(); } }catch(e){}
+});
+try{ if(amanSupabase()){ supabaseClient.channel('chat-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},()=>loadChat()).subscribe(); } }catch(e){}
+</script>
+</body>
+</html>
