@@ -125,7 +125,15 @@ button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:bold;f
 let supabaseClient = null;
 try{ supabaseClient = supabase.createClient("https://lnhskjhrdpjjnniibdum.supabase.co", "sb_publishable_VjBQ3hN92yjEK1MvsplGlg_To4hGPZw"); }catch(e){}
 let namaLogin = ""; let fotoData = "";
-function getRole(nama){ if(!nama) return "WARGA"; let n=nama.toLowerCase(); if(n.includes("qodet")||n.includes("kades")) return "PAK KADES"; if(n.includes("alexa")||n.includes("pak rt")) return "PAK RT"; return "WARGA"; }
+function getRole(nama){
+  if(!nama) return "WARGA";
+  let n=nama.toLowerCase();
+  if(n.includes("qodet")||n.includes("kades")) return "PAK KADES";
+  // BU RT dulu dicek, biar gak ketuker jadi PAK RT
+  if(n.includes("alexa")||n.includes("bu RT")||n.includes("bu alexa")) return "BU RT";
+  if(n.includes("hakim")||n.includes("pak RT")||n.includes("pak rt")) return "PAK RT";
+  return "WARGA";
+}
 function amanSupabase(){ return supabaseClient != null; }
 function bacaFoto(file){ if(!file) return; let r=new FileReader(); r.onload=function(ev){ fotoData=ev.target.result; let s=document.getElementById('fotoStatus'); if(s) s.innerText="✅ Foto sudah dipilih: "+file.name; let img=document.getElementById('ktpFoto'); if(img) img.src=fotoData; }; r.readAsDataURL(file); }
 document.getElementById('fotoInput')?.addEventListener('change', e=>bacaFoto(e.target.files[0]));
@@ -225,7 +233,7 @@ async function loadChat(){
     let {data}=await supabaseClient.from('chat_messages').select('*').order('created_at',{ascending:true}).limit(50);
     let box=document.getElementById('chatBox'); if(!box) return;
     if(!data||data.length===0){ box.innerHTML="<p style='text-align:center;color:#888;font-size:13px'>Belum ada chat. Jadi yang pertama chat! 👋</p>"; return; }
-    box.innerHTML=data.map(m=>{ let role=m.role||getRole(m.nama); let saya=false; try{ saya=m.nama===localStorage.getItem('namaWarga'); }catch(e){} let bg=role==="PAK RT"?"#E53935":role==="PAK KADES"?"#FFD700":"#4CAF50"; return `<div style="align-self:${saya?'flex-end':'flex-start'};max-width:85%;background:${saya?'#DCF8C6':'white'};padding:8px 10px;border-radius:12px;box-shadow:0 1px 2px #ccc"><b style="font-size:11px">${m.nama} <span style="background:${bg};color:#fff;padding:2px 6px;border-radius:8px;font-size:9px">${role}</span></b><div style="font-size:14px">${m.pesan}</div></div>`; }).join('');
+    box.innerHTML=data.map(m=>{ let role=m.role||getRole(m.nama); let saya=false; try{ saya=m.nama===localStorage.getItem('namaWarga'); }catch(e){} let bg=role==="PAK RT"?"#E53935":role==="BU RT"?"#EC407A":role==="PAK KADES"?"#FFD700":"#4CAF50"; return `<div style="align-self:${saya?'flex-end':'flex-start'};max-width:85%;background:${saya?'#DCF8C6':'white'};padding:8px 10px;border-radius:12px;box-shadow:0 1px 2px #ccc"><b style="font-size:11px">${m.nama} <span style="background:${bg};color:#fff;padding:2px 6px;border-radius:8px;font-size:9px">${role}</span></b><div style="font-size:14px">${m.pesan}</div></div>`; }).join('');
     box.scrollTop=box.scrollHeight;
   }catch(e){ console.log("Load chat error:",e); }
 }
